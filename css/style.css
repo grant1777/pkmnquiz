@@ -1,0 +1,238 @@
+/* VOICE: playful but drill-focused, a study tool that feels like a handheld.
+   IDEA: a Pokédex — red shell, screen panels, a lens light that blinks when you get one right.
+   PICTURE: the 151-cell "Kanto dex" mastery map, each cell lit by how well you know it.
+   COLOUR and TYPE: Pokédex red field, white/deep-night body, yellow accent; Pixelify Sans + Rubik.
+   LAYOUT: MOBILE FIRST. Base styles are the phone layout (bottom tab bar, one column, bottom-sheet records).
+   min-width 600px = tablet (nav moves to the header, wider grids); min-width 860px = desktop (two-column views). */
+
+/* ---------- tokens ---------- */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16161b);--panel:light-dark(#f3f3f6,#212129);--line:light-dark(#dedee5,#33333d);
+--ink:light-dark(#18181d,#f1f1f4);--mute:light-dark(#62626e,#a2a2ad);
+--red:#e3350d;--red2:light-dark(#b8290a,#ff5a33);--yel:#ffcb05;--blue:#3b9cff;
+--t-new:light-dark(#e4e4ea,#2d2d36);--t-blank:#e3350d;--t-shaky:#ff8c1a;--t-learning:#ffcb05;--t-locked:#22b35e;
+--hdr:56px;           /* sticky header height, kept exact by js/app.js */
+--tabbar:64px;        /* bottom tab bar height on phones (without safe area) */
+--safe-b:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+
+/* ---------- base (phone) ---------- */
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.px{font-family:"Pixelify Sans",Rubik,monospace;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,7vw,40px);text-wrap:balance}h3{font-size:20px}
+button,input,select,textarea{font:inherit;color:inherit}
+button,a,label,select{touch-action:manipulation}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+img{max-width:100%}
+[hidden]{display:none!important}
+
+/* header: compact red band; the nav is a fixed bottom tab bar on phones */
+header{background:var(--red);color:#fff;padding:calc(8px + env(safe-area-inset-top,0px)) max(4vw,14px) 8px;position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;gap:10px}
+.lens{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#bfe3ff,var(--blue) 45%,#14518f);border:3px solid #fff;flex:none;transition:filter .2s}
+.lens.flash{filter:brightness(1.7) drop-shadow(0 0 10px #8fd0ff)}
+.dots{display:flex;gap:5px}.dots i{width:8px;height:8px;border-radius:50%;background:#ff7b7b;border:1px solid #0003}.dots i:nth-child(2){background:var(--yel)}.dots i:nth-child(3){background:#56d06e}
+.top h1{font-size:20px;letter-spacing:.5px;white-space:nowrap}
+#sync{margin-inline-start:auto;font-size:12px;opacity:.9;text-align:end;line-height:1.2}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;background:var(--red);padding:4px 4px calc(4px + var(--safe-b));box-shadow:0 -4px 16px #0003}
+nav a{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:4px 2px;border-radius:12px;color:#fff;text-decoration:none;font-size:12px;font-weight:500;line-height:1.1;text-align:center}
+nav a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav a.on{background:var(--bg);color:var(--ink)}
+nav .lg{display:none}
+
+main{max-width:1240px;margin:0 auto;padding:18px max(4vw,14px) calc(var(--tabbar) + var(--safe-b) + 28px)}
+section{display:none}section.on{display:block}
+
+/* shared pieces */
+.btn{border-radius:12px;padding:12px 18px;min-height:48px;font-weight:600;background:var(--panel);border:1px solid var(--line)}
+.btn.p{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.y{background:var(--yel);color:#1b1b1b;border-color:var(--yel)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row .btn{flex:1 1 auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+.mute{color:var(--mute)}.small{font-size:14px}
+input[type=text],input[type=search],select,textarea{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 14px;min-height:48px;font-size:16px;width:100%}
+.big{font-family:"Pixelify Sans";font-size:clamp(44px,14vw,72px);line-height:1}
+.chips{display:inline-flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:13px;white-space:nowrap;padding:2px 9px;border-radius:99px;border:1px solid var(--line);background:var(--bg)}
+.chip::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--c);margin-inline-end:5px}
+.legend{display:flex;gap:6px 12px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:#d8d8de}
+.legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:6px;background:var(--c);vertical-align:-1px}
+.list li{margin:4px 0}.list{padding-inline-start:20px;margin:8px 0}
+.list.spr-list{list-style:none;padding:0}.spr-list li{display:flex;align-items:center;gap:8px}
+
+/* sprites (PokéAPI); pixel sprites are scaled crisp */
+.spr{image-rendering:pixelated;display:block;object-fit:contain}
+.spr-s{width:52px;height:52px;margin:-8px -4px;image-rendering:pixelated;flex:none;vertical-align:middle;object-fit:contain}
+img.noimg{visibility:hidden}
+
+/* ---------- home ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.h-info{order:-1}  /* phones: count + actions above the map */
+.dexmap{background:#1d1d24;border:6px solid var(--red);border-radius:18px;padding:10px;box-shadow:inset 0 0 0 2px #0006,0 10px 26px #e3350d33}
+.cells{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}
+.cells button{aspect-ratio:1;border:0;border-radius:4px;padding:0;background:var(--t-new);font:600 8px/1 Rubik,sans-serif;color:#1b1b1b;font-variant-numeric:tabular-nums}
+.cells button[data-t=new]{background:#33333d;color:#9a9aa6}.cells button[data-t=blank]{color:#fff}
+.menu{display:grid;gap:10px;margin-top:16px}
+.menu a{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-height:56px}
+.menu a b{font-weight:600}.menu a span{color:var(--mute);font-size:14px}
+.menu a.p{background:var(--red);color:#fff;border-color:var(--red)}.menu a.p span{color:#ffe2da}
+
+/* ---------- name all 151 ---------- */
+.pq{max-width:1100px;margin:0 auto}
+.pq-lab{display:block;font-size:17px;font-weight:600;margin-bottom:2px}
+.pq-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:sticky;top:var(--hdr);z-index:4;background:var(--bg);padding:6px 0}
+.pq-row input{flex:1 1 200px;font-size:18px;min-height:52px;border:2px solid var(--line);border-radius:10px;padding:8px 14px}
+.pq-row input:focus{border-color:var(--ink);outline:none}
+.pq-stat{display:flex;gap:12px;font:700 20px/1 Rubik,sans-serif;font-variant-numeric:tabular-nums;flex:none}
+.pq-stat span+span{color:var(--mute);font-weight:500}
+.pq-row2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.pq-sim{margin:0;flex:1 1 180px;color:var(--mute)}.pq-sim b{color:var(--ink)}
+.pq-btns{display:flex;gap:8px}
+.pq-b{border:2px solid var(--ink);background:var(--bg);border-radius:10px;padding:6px 14px;min-height:44px;font-weight:600}
+.pq-b:disabled{opacity:.4;background:var(--bg);color:var(--ink)}
+#l-msg{margin:4px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pq-res{margin-top:16px;border-top:2px solid var(--line);padding-top:14px}
+.pq-missed{line-height:1.8;margin:6px 0 14px}
+/* recall grid: 9 per row of small bubbles; a named Pokémon's bubble is replaced by its sprite, cropped so all fill the tile equally */
+.tiles{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px 2px;margin:14px auto 0;max-width:640px}
+.tiles div{display:grid;place-items:center;aspect-ratio:1;min-width:0}
+.tiles .bub{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);color:var(--mute);font:600 11px/1 Rubik,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+/* not named yet, numbers off: an empty greyed-out ball (top shell, centre band, button) */
+.tiles .bub.ball{--ball:light-dark(#b9b9c3,#4c4c58);position:relative;border:2px solid var(--ball);background:linear-gradient(var(--line) calc(50% - 1.5px),var(--ball) 0 calc(50% + 1.5px),var(--panel) 0)}
+.tiles .bub.ball::after{content:"";width:36%;height:36%;border-radius:50%;background:var(--panel);border:2px solid var(--ball);box-sizing:border-box}
+.tiles div img{width:88%;height:88%;max-width:none}
+.tiles div img.raw{width:140%;height:140%;margin:-20%}  /* uncropped fallback: pull in the sprite's padding */
+.tiles div.miss img{filter:grayscale(1) brightness(.9);opacity:.45}
+.tiles div.pop img{animation:pop .4s ease-out}@keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.15)}}
+.pq-tog{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:500;user-select:none}
+.pq-tog input{position:absolute;opacity:0;width:1px;height:1px}
+.pq-tog i{width:40px;height:24px;border-radius:99px;background:var(--line);position:relative;transition:background .2s;flex:none}
+.pq-tog i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
+.pq-tog input:checked+i{background:var(--t-locked)}.pq-tog input:checked+i::after{transform:translateX(16px)}
+.pq-tog input:focus-visible+i{outline:3px solid var(--blue);outline-offset:2px}
+
+/* ---------- quiz ---------- */
+.opt{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
+.opt label{flex:1 1 auto;text-align:center;border:2px solid var(--line);border-radius:12px;padding:10px 14px;min-height:48px;cursor:pointer;background:var(--panel)}
+.opt input{position:absolute;opacity:0}.opt label:has(input:checked){border-color:var(--red);background:var(--red);color:#fff}
+.opt label:has(input:focus-visible){outline:3px solid var(--blue)}
+/* phones: preview + Start stay pinned above the tab bar while the setup options scroll */
+.startbar{position:sticky;bottom:calc(var(--tabbar) + var(--safe-b) + 10px);z-index:3;display:flex;align-items:center;gap:12px;margin:4px -6px -6px;padding:10px 12px;background:var(--bg);border:2px solid var(--ink);border-radius:16px;box-shadow:0 8px 24px #0003}
+.startbar p{margin:0;flex:1 1 auto}.startbar .btn{flex:none}
+.opt.types label{flex:none;padding:8px 12px;white-space:nowrap}
+.opt.types label[style]::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-inline-end:6px;box-shadow:0 0 0 1px #0002}
+.opt.types small{color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.opt.types label:has(input:checked) small{color:#ffe2da}
+.prog{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:12px}.prog i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+.quiz{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.screen{background:#1d1d24;color:#f3f3f3;border:6px solid var(--red);border-radius:18px;padding:16px 14px 18px;text-align:center}
+.screen .stage{display:flex;align-items:center;justify-content:center;gap:4px}
+.screen .num{font-family:"Pixelify Sans";font-size:clamp(52px,16vw,120px);line-height:1;color:var(--yel)}
+.screen .stage{margin:-10px 0 -6px}
+.screen .spr{width:clamp(136px,42vw,220px);height:clamp(136px,42vw,220px);margin:-8px -14px -8px -18px}
+.screen .spr.rev{transition:filter .35s,opacity .35s}  /* only the reveal animates */
+.screen .spr.sil{filter:brightness(0) drop-shadow(0 0 1px #fff8)}
+.screen .spr.hid{display:none}        /* Clue: number & types — no sprite until answered */
+.screen .spr.fade{animation:fadein .35s}@keyframes fadein{from{opacity:0}}
+.screen .chip{background:#2a2a33;border-color:#444;color:#eee}
+.screen input[type=text]{background:#2a2a33;border-color:#444;color:#fff;font-size:18px}
+.screen .btn.dk{background:#2a2a33;border-color:#444}
+.hint{min-height:24px;margin:12px 0 6px;color:#cfcfda;font-size:15px}
+.verdict{min-height:34px;font-size:20px;font-family:"Pixelify Sans";margin-top:8px}
+.verdict.ok{color:#5ee08c}.verdict.no{color:#ff8a70}
+
+/* ---------- rankings ---------- */
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.filters .q{grid-column:1/-1}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.n,th.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pk{display:flex;align-items:center;gap:6px}
+tbody tr{cursor:pointer}
+.meter{width:60px;height:10px;border-radius:9px;background:var(--line);overflow:hidden;display:inline-block;vertical-align:middle}.meter i{display:block;height:100%}
+.tier{font-size:13px;white-space:nowrap}.tier::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-inline-end:6px}
+
+/* ---------- stats ---------- */
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}.kpi b{display:block;font-family:"Pixelify Sans";font-size:30px;line-height:1.1}
+.hbar{display:grid;grid-template-columns:54px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.hbar .tr{display:flex;height:16px;border-radius:5px;overflow:hidden;background:var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}
+.stackbar{display:flex;height:26px;border-radius:8px;overflow:hidden;margin:10px 0}
+
+/* ---------- record sheet (bottom sheet on phones) + toast ---------- */
+#sheet{position:fixed;inset:0;background:#0008;display:none;align-items:end;justify-items:stretch;z-index:20}
+#sheet.on{display:grid}
+#sheet .card{background:var(--bg);width:100%;border-radius:22px 22px 0 0;padding:14px 18px calc(18px + var(--safe-b));max-height:90dvh;overflow:auto;animation:up .22s ease-out}
+#sheet .card::before{content:"";display:block;width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 10px}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.sh-top{display:flex;align-items:center;gap:12px}
+.sh-art{width:112px;height:112px;flex:none;object-fit:contain}
+#toast{position:fixed;left:50%;bottom:calc(var(--tabbar) + var(--safe-b) + 14px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30;white-space:nowrap}
+#toast.on{opacity:1}
+
+/* phone-only hides */
+@media(max-width:599.98px){.hide-s{display:none}}
+
+/* ---------- tablet: 600px+ ---------- */
+@media(min-width:600px){
+ header{padding:14px max(5vw,16px) 0}
+ .top{gap:14px}
+ .lens{width:34px;height:34px}
+ .dots{gap:6px}.dots i{width:10px;height:10px}
+ .top h1{font-size:24px}
+ #sync{font-size:13px}
+ nav{position:static;margin-top:12px;padding:0;background:none;box-shadow:none;gap:4px;overflow-x:auto}
+ nav a{flex:none;flex-direction:row;min-height:44px;padding:10px 16px;border-radius:10px 10px 0 0;font-size:16px}
+ nav a svg{display:none}
+ nav .lg{display:inline}
+ main{padding:clamp(20px,3vw,40px) max(5vw,16px) 100px}
+ .card{padding:clamp(16px,2.4vw,26px)}
+ .row .btn{flex:none}
+ .startbar{position:static;margin:0;padding:0;border:0;box-shadow:none;background:none;flex-direction:column;align-items:flex-start}
+ .menu a{flex-direction:row;justify-content:space-between;align-items:center;gap:10px}.menu a span{text-align:end}
+ .dexmap{border-width:10px;border-radius:22px;padding:14px}
+ .cells{grid-template-columns:repeat(17,minmax(0,1fr));gap:4px}
+ .cells button{font-size:10px}
+ .pq-lab{font-size:20px;margin-bottom:8px}
+ .pq-row{gap:14px}
+ .pq-row input{font-size:22px;min-height:54px}
+ .pq-stat{font-size:26px;gap:18px}
+ .pq-b{padding:8px 18px}
+ .tiles{gap:8px 4px}
+ .tiles .bub{width:36px;height:36px;font-size:12px}
+ .opt label{flex:none}
+ .screen{border-width:10px;border-radius:22px;padding:clamp(20px,4vw,40px)}
+ .filters{display:flex;flex-wrap:wrap}.filters .q{flex:1 1 220px}.filters select{width:auto}
+ th,td{padding:10px 8px}
+ .meter{width:110px}
+ .kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+ .hbar{grid-template-columns:54px minmax(0,1fr) 64px;gap:10px}
+ #sheet{align-items:center;justify-items:center;padding:16px}
+ #sheet .card{max-width:440px;border-radius:18px;padding:22px}
+ #sheet .card::before{display:none}
+ .sh-art{width:140px;height:140px}
+ #toast{bottom:28px}
+}
+
+/* ---------- desktop: 860px+ ---------- */
+@media(min-width:860px){
+ .hero{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start}
+ .h-info{order:0}
+ .quiz{grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:24px;align-items:start}
+ .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:18px}
+}
+
+/* hover only where there is a real pointer */
+@media(hover:hover){
+ .cells button:hover{outline:2px solid #fff}
+ .pq-b:hover{background:var(--ink);color:var(--bg)}
+ tbody tr:hover{background:var(--panel)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
