@@ -2,9 +2,8 @@
 
 A mobile-first study tool for memorizing the names of the original 151 Pokémon. It is styled like a handheld dex: a red shell, screen panels, and a lens light that blinks when you get one right. Sprites come from [PokéAPI](https://pokeapi.co).
 
-- **Home**: a 151-cell mastery map, colored by how well you know each one.
-- **Name all 151**: a timed, from-memory recall round in the style of pkmnquiz. Each Pokémon is a `?` bubble (or its number, with "Show numbers" on) that turns into its sprite when you name it.
-- **Quiz**: shows a dex number and types, with an optional silhouette, and you type the name. The sprite is revealed after you answer. Drill everything or one type (Water, Fire, Grass, …). Order can be weakest first, forgot list only, dex order or random.
+- **Home: Name all 151**: a menu with a Play button, your accuracy, recent rounds and the Pokémon you missed, in front of a timed, from-memory recall round in the style of pkmnquiz. Each Pokémon is an empty grey ball (or its number, with "Show numbers" on) that turns into its sprite when you name it. Pick a type to name just those, with every other Pokémon blacked out, and turn on "Reveal shadows" to see silhouettes as a hint.
+- **Quiz**: shows a dex number and types, with an optional silhouette, and you type the name. The sprite is revealed after you answer. Order can be weakest first, forgot list only, dex order or random.
 - **Rankings**: all 151 by points, with search and filters.
 - **Stats**: accuracy, day streak, the last 14 days, most forgotten, and backup/restore.
 
@@ -39,7 +38,7 @@ All asset paths are relative, so the site works at a project-page subpath withou
 ## Project layout
 
 ```
-index.html        markup for all five views
+index.html        markup for all four views
 css/style.css     all styles (design notes at the top)
 js/app.js         data, state, and every view's logic
 js/sprites.js     generated sprite index (PokéAPI URLs for #1–151)

@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://raw.githubusercontent.com">
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -18,7 +18,6 @@
  <div class="top"><div class="lens" id="lens"></div><div class="dots"><i></i><i></i><i></i></div><h1>Kanto Recall</h1><span id="sync">Saved on this device</span></div>
  <nav id="nav" aria-label="Main">
   <a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
-  <a href="#log"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Name<span class="lg"> all</span> 151</span></a>
   <a href="#quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01"/></svg><span>Quiz</span></a>
   <a href="#ranks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21V11M16 21V7M12 21V3M4 21v-6M20 21v-9"/></svg><span>Rankings</span></a>
   <a href="#stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg><span>Stats</span></a>
@@ -26,53 +25,42 @@
 </header>
 <main>
 <section id="v-home">
- <div class="hero">
-  <div class="h-map">
-   <div class="dexmap"><div class="cells" id="cells"></div>
-    <div class="legend"><span style="--c:#33333d">Not seen</span><span style="--c:var(--t-blank)">Blank spot</span><span style="--c:var(--t-shaky)">Shaky</span><span style="--c:var(--t-learning)">Learning</span><span style="--c:var(--t-locked)">Locked in</span></div>
-   </div>
-  </div>
-  <div class="h-info">
-   <h2>Your Kanto dex</h2>
-   <p class="mute" style="margin:8px 0 14px">Every cell is one of the 151. Tap one for its record.</p>
-   <div class="big"><span id="h-locked">0</span><span class="mute" style="font-size:.45em"> / 151 locked in</span></div>
-   <p class="small mute" id="h-sub"></p>
-   <div class="menu">
-    <a class="p" href="#quiz"><b>Weakest-first quiz</b><span id="h-next">Start with your blank spots</span></a>
-    <a href="#quiz"><b>Quiz by type</b><span>Water, Fire, Grass and the rest</span></a>
-    <a href="#log"><b>Name all 151</b><span>Type them from memory, pkmnquiz style</span></a>
-    <a href="#ranks"><b>Rankings</b><span>All 151 by points</span></a>
-    <a href="#stats"><b>Stats</b><span>Accuracy, streaks, history</span></a>
-   </div>
+ <div class="pq">
+ <div id="l-menu">
+  <h2>Name all 151</h2>
+  <p class="mute" style="margin:6px 0 12px">Type every Pokémon you can remember against the clock. Pick a type to name just those.</p>
+  <div class="opt types lt" id="l-type" role="radiogroup" aria-label="Which Pokémon to name"></div>
+  <button class="btn l-playb" id="l-play">Play</button>
+  <p class="small mute" id="l-cur"></p>
+  <div class="kpis" id="l-kpis"></div>
+  <div class="two">
+   <div class="card"><b>Recent rounds</b><ul class="rr-list" id="l-hist"></ul></div>
+   <div class="card"><b>Missed most often</b><p class="small mute" style="margin:2px 0 8px">Across your recent rounds</p><div class="mlist" id="l-most"></div></div>
   </div>
  </div>
-</section>
-
-<section id="v-log">
- <div class="pq">
-  <label for="l-in" class="pq-lab">Name all Pokémon:</label>
+ <div id="l-game" hidden>
+  <label for="l-in" class="pq-lab" id="l-lab">Name all Pokémon:</label>
   <div class="pq-row">
    <input type="text" id="l-in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
-   <div class="pq-stat"><span><b id="l-count">0</b>/151</span><span id="l-time">00:00:00</span></div>
+   <div class="pq-stat"><span><b id="l-count">0</b>/<span id="l-tot">151</span></span><span id="l-time">00:00:00</span></div>
   </div>
   <div class="pq-row2">
-   <p class="pq-sim">Most similar spelling: <b id="l-sim">–</b></p>
-   <div class="pq-btns"><button class="pq-b" id="l-give">Give Up</button><button class="pq-b" id="l-new">Reset</button></div>
+   <div class="pq-btns"><button class="pq-b" id="l-back">Menu</button><button class="pq-b" id="l-give">Give Up</button><button class="pq-b" id="l-new">Reset</button></div>
    <label class="pq-tog"><input type="checkbox" id="l-nums" role="switch"><i aria-hidden="true"></i>Show numbers</label>
+   <label class="pq-tog"><input type="checkbox" id="l-sil" role="switch"><i aria-hidden="true"></i>Reveal shadows</label>
   </div>
   <p class="small mute" id="l-msg" aria-live="polite">Timer starts with your first correct name.</p>
   <div class="tiles" id="l-grid"></div>
-  <div id="l-res" class="pq-res" hidden><h3 id="l-rt"></h3><p class="small mute" id="l-rs"></p><b>Missed names</b><p id="l-missed" class="pq-missed"></p><div class="row"><button class="btn p" id="l-quiz">Quiz my misses now</button><button class="btn" id="l-new2">Reset</button></div></div>
+  <div id="l-res" class="pq-res" hidden><h3 id="l-rt"></h3><p class="small mute" id="l-rs"></p><b>Missed names</b><p id="l-missed" class="pq-missed"></p><div class="row"><button class="btn p" id="l-quiz">Quiz my misses now</button><button class="btn" id="l-new2">Play again</button><button class="btn" id="l-back2">Menu</button></div></div>
+ </div>
  </div>
 </section>
 
 <section id="v-quiz">
  <div id="q-setup">
   <h2>Quiz</h2>
-  <p class="mute">You'll see a dex number and its types (and a silhouette, if you want one). Type the name. Pick a type to drill just that type.</p>
+  <p class="mute">You'll see a dex number and its types (and a silhouette, if you want one). Type the name. To drill one type, use Name all 151 and pick a type.</p>
   <div class="card" style="max-width:720px">
-   <b>Type</b> <span class="small mute">· locked in / total</span>
-   <div class="opt types" id="q-type"></div>
    <b>Order</b>
    <div class="opt" id="q-mode">
     <label><input type="radio" name="m" value="weak" checked>Weakest first</label>
@@ -123,7 +111,7 @@
   <h2 id="q-dt">Done</h2>
   <p class="mute" id="q-ds"></p>
   <div class="card" style="max-width:720px;margin-top:14px"><b>Still shaky from this run</b><ul class="list spr-list" id="q-dl"></ul>
-  <div class="row"><button class="btn p" id="q-again">Quiz again</button><a class="btn" href="#home" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Main menu</a></div></div>
+  <div class="row"><button class="btn p" id="q-again">Quiz again</button><a class="btn" href="#home" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Home</a></div></div>
  </div>
 </section>
 
